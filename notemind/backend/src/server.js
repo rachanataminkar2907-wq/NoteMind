@@ -42,20 +42,22 @@ async function start() {
   });
   attachLiveSocket(io);
 
-  try {
-    await connectDB(MONGO_URI);
-  } catch (err) {
-    console.error('[startup] MongoDB connection failed:', err.message);
-    console.error('[startup] Continuing in degraded mode (in-memory demo only).');
-  }
-
   const clientDist = path.join(__dirname, '..', 'public');
   app.use(express.static(clientDist));
   app.get(/^(?!\/api).*/, (req, res, next) => {
     res.sendFile(path.join(clientDist, 'index.html'), (err) => (err ? next() : null));
   });
 
+  // Start listening first so the app (and its health check) is reachable
+  // immediately, even while the database connection is still being established.
   server.listen(PORT, () => console.log(`[server] NoteMind backend on :${PORT}`));
+
+  connectDB(MONGO_URI)
+    .then(() => console.log('[db] MongoDB connected'))
+    .catch((err) => {
+      console.error('[startup] MongoDB connection failed:', err.message);
+      console.error('[startup] Continuing in degraded mode (in-memory demo only).');
+    });
 }
 
 start().catch((err) => {

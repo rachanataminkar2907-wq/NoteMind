@@ -1,3 +1,6 @@
+# Development override with hot reload.
+# This file is NOT applied by default. Enable it explicitly:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up
 services:
   backend:
     command: npm run dev

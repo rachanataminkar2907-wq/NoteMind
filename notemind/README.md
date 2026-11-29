@@ -38,6 +38,12 @@ Then open **http://localhost:8080**.
 
 Docker Compose includes health checks and `depends_on` conditions so the app starts in the right order.
 
+For a hot-reload development stack (Vite dev server on port **5173**), opt in explicitly:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+```
+
 ## Quick Start (local development)
 
 ```bash
