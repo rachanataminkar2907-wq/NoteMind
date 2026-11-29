@@ -1,0 +1,93 @@
+{% extends "layout.html" %}
+{% block title %}Community{% endblock %}
+{% block page_title %}Community 💬{% endblock %}
+{% block page_sub %}Share wins, ask questions and cheer each other on.{% endblock %}
+
+{% block content %}
+<div class="grid" style="grid-template-columns: 1fr 320px; align-items:start;">
+  <div class="grid">
+    <div class="card">
+      <h3>Start a discussion</h3>
+      <form method="post" action="{{ url_for('community.create') }}">
+        <div class="field">
+          <input class="input" name="title" placeholder="What's on your mind?" maxlength="200" required>
+        </div>
+        <div class="field">
+          <textarea class="textarea" name="body" placeholder="Share a tip, a question or a milestone…"></textarea>
+        </div>
+        <div class="between">
+          <select class="select" name="language_code" style="max-width:220px;">
+            {% for l in LANGUAGES %}{% if l.code in available_langs %}<option value="{{ l.code }}" {{ 'selected' if l.code == current_user.target_language }}>{{ l.flag }} {{ l.name }}</option>{% endif %}{% endfor %}
+          </select>
+          <button class="btn" type="submit">Post</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="tabs">
+      <a class="tab {{ 'active' if not lang }}" href="{{ url_for('community.feed') }}">All</a>
+      {% for l in LANGUAGES %}
+        {% if l.code in available_langs %}
+        <a class="tab {{ 'active' if lang == l.code }}" href="{{ url_for('community.feed', lang=l.code) }}">{{ l.flag }} {{ l.name }}</a>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    {% if posts %}
+    <div class="grid">
+      {% for post in posts %}
+      <div class="card card-hover post-card">
+        <div class="post-head">
+          <span class="post-av">{{ post.author.avatar }}</span>
+          <div>
+            <div class="strong small">{{ post.author.username }}</div>
+            <div class="tiny muted">{{ post.author.rank_title }} · {{ post.created_at.strftime('%b %d, %H:%M') }}
+              {% if post.language_code %} · {{ language(post.language_code).flag }} {{ language(post.language_code).name }}{% endif %}
+            </div>
+          </div>
+        </div>
+        <a class="post-title" href="{{ url_for('community.detail', post_id=post.id) }}">{{ post.title }}</a>
+        <p class="post-body mb-0">{{ post.body[:260] }}{% if post.body|length > 260 %}…{% endif %}</p>
+        <div class="post-actions">
+          <form method="post" action="{{ url_for('community.like', post_id=post.id) }}" style="margin:0;">
+            <button class="like-btn {{ 'liked' if post.liked_by(current_user) }}" type="submit">❤️ {{ post.like_count }}</button>
+          </form>
+          <a class="like-btn" href="{{ url_for('community.detail', post_id=post.id) }}">💬 {{ post.comment_count }}</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="card empty-state"><span class="ei">💬</span>No posts yet. Be the first to share!</div>
+    {% endif %}
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>🏆 Top learners</h3>
+      {% for u in board %}
+      <div class="leader-row">
+        <span class="leader-rank {{ 'top1' if loop.index == 1 }}{{ 'top2' if loop.index == 2 }}{{ 'top3' if loop.index == 3 }}">{{ loop.index }}</span>
+        <span style="font-size:1.3rem;">{{ u.avatar }}</span>
+        <div style="flex:1;min-width:0;">
+          <div class="strong small">{{ u.username }}</div>
+          <div class="tiny muted">{{ u.rank_title }}</div>
+        </div>
+        <span class="pill primary">{{ u.xp }} XP</span>
+      </div>
+      {% endfor %}
+      <a class="btn soft sm block mt-2" href="{{ url_for('achievements.page') }}">Full leaderboard</a>
+    </div>
+
+    <div class="card">
+      <h3>Community guidelines</h3>
+      <ul class="small soft" style="padding-left:1.1rem;margin:0;">
+        <li>Be kind and encouraging.</li>
+        <li>Share what worked for you.</li>
+        <li>No spam — keep it about learning.</li>
+        <li>Celebrate every milestone, big or small.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

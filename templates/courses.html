@@ -1,0 +1,75 @@
+{% extends "layout.html" %}
+{% block title %}Courses{% endblock %}
+{% block page_title %}Course catalog{% endblock %}
+{% block page_sub %}Leveled courses built around four interactive learning modules.{% endblock %}
+
+{% block content %}
+<div class="card mb-3">
+  <div class="mb-2">
+    <span class="label">Target language</span>
+    <div class="tabs">
+      {% for l in LANGUAGES %}
+        {% if l.code in available %}
+        <a class="tab {{ 'active' if l.code == selected_lang }}" href="{{ url_for('courses.catalog', lang=l.code, level=level_filter) }}">{{ l.flag }} {{ l.name }}</a>
+        {% else %}
+        <span class="tab" style="opacity:.4;cursor:not-allowed;" title="Courses coming soon">{{ l.flag }} {{ l.name }}</span>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+  <div>
+    <span class="label">Level</span>
+    <div class="tabs">
+      <a class="tab {{ 'active' if not level_filter }}" href="{{ url_for('courses.catalog', lang=selected_lang) }}">All</a>
+      {% for lv in LEVELS %}
+      <a class="tab {{ 'active' if level_filter == lv.code }}" href="{{ url_for('courses.catalog', lang=selected_lang, level=lv.code) }}">{{ lv.code }}</a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{% if courses %}
+<div class="grid auto-300">
+  {% for course in courses %}
+  {% set pct = course_progress.get(course.id, 0) %}
+  {% set lv = level(course.level) %}
+  <div class="card card-hover course-card">
+    <div class="course-top">
+      <div>
+        <div class="course-emoji">{{ course.emoji }}</div>
+        <h3 class="mt-1">{{ course.title }}</h3>
+        <p class="small muted mb-0">{{ course.subtitle }}</p>
+      </div>
+      <span class="pill level">{{ course.level }}</span>
+    </div>
+
+    <p class="small soft mb-0">{{ lv.desc }}</p>
+
+    <div class="module-chips">
+      {% for code, count in course.module_breakdown().items() %}
+        {% set m = module_type(code) %}
+        <span class="module-chip"><span class="tag-dot" style="background:{{ m.color }}"></span> {{ m.icon }} {{ count }}</span>
+      {% endfor %}
+    </div>
+
+    <div>
+      <div class="between small">
+        <span class="muted">{{ course.lesson_count }} lessons · {{ course.total_xp }} XP</span>
+        <span class="strong">{{ pct }}%</span>
+      </div>
+      <div class="bar sm mt-1"><i style="width: {{ pct }}%"></i></div>
+    </div>
+
+    <a class="btn block {{ 'soft' if pct == 100 else '' }}" href="{{ url_for('courses.detail', course_id=course.id) }}">
+      {{ 'Review course' if pct == 100 else ('Continue' if pct > 0 else 'Start course') }}
+    </a>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card empty-state">
+  <span class="ei">📭</span>
+  No courses for this filter yet. Try another language or level.
+</div>
+{% endif %}
+{% endblock %}

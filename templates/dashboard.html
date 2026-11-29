@@ -1,0 +1,145 @@
+{% extends "layout.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Welcome back, {{ current_user.username }} {{ current_user.avatar }}{% endblock %}
+{% block page_sub %}Here is your learning snapshot for today.{% endblock %}
+
+{% block content %}
+<div class="grid cols-4 mb-3">
+  <div class="card stat-card">
+    <span class="ic">⚡</span>
+    <span class="metric-label">Experience</span>
+    <span class="metric-value">{{ current_user.xp }}</span>
+    <span class="delta">Global rank #{{ rank }}</span>
+  </div>
+  <div class="card stat-card">
+    <span class="ic">🔥</span>
+    <span class="metric-label">Day streak</span>
+    <span class="metric-value">{{ current_user.streak }}</span>
+    <span class="delta">Complete a lesson to extend it</span>
+  </div>
+  <div class="card stat-card">
+    <span class="ic">✅</span>
+    <span class="metric-label">Lessons completed</span>
+    <span class="metric-value">{{ stats.completed }}</span>
+    <span class="delta">{{ stats.in_progress }} in progress</span>
+  </div>
+  <div class="card stat-card">
+    <span class="ic">🎖️</span>
+    <span class="metric-label">Current rank</span>
+    <span class="metric-value" style="font-size:32px;">{{ current_user.rank_title }}</span>
+    <span class="delta">{{ badges|length }} badges earned</span>
+  </div>
+</div>
+
+<div class="grid" style="grid-template-columns: 2fr 1fr; align-items:start;">
+  <div class="grid">
+    <div class="card">
+      <div class="section-head">
+        <div>
+          <h2 class="mb-0">Activity · last 14 days</h2>
+          <span class="muted small">XP earned each day</span>
+        </div>
+        <a class="link" href="{{ url_for('progress.page') }}">Detailed progress →</a>
+      </div>
+      <div class="chart-wrap"><canvas id="xpChart"></canvas></div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <div>
+          <h2 class="mb-0">Recommended next</h2>
+          <span class="muted small">Personalised from your progress</span>
+        </div>
+        <a class="link" href="{{ url_for('path.page') }}">Full path →</a>
+      </div>
+      {% if recs %}
+      <div class="grid">
+        {% for rec in recs %}
+        {% set m = module_type(rec.lesson.module_type) %}
+        <div class="lesson-row">
+          <span class="lesson-ico">{{ m.icon }}</span>
+          <div class="lesson-meta">
+            <div class="t">{{ rec.lesson.title }}</div>
+            <div class="s">{{ language(rec.lesson.course.language_code).flag }} {{ rec.lesson.course.title }} · {{ rec.reason }}</div>
+          </div>
+          <span class="pill">{{ m.name }}</span>
+          <a class="btn sm" href="{{ url_for('learn.lesson', lesson_id=rec.lesson.id) }}">Start</a>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state"><span class="ei">🧭</span>No recommendations yet — browse the catalog to enrol in a course.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card center">
+      <span class="metric-label">Course completion</span>
+      <div class="ring mt-2" style="--val: {{ stats.completion_rate }};">
+        <div class="ring-inner"><b>{{ stats.completion_rate }}%</b><span>of enrolled</span></div>
+      </div>
+      <p class="small muted mt-2 mb-0">{{ stats.completed }} of {{ stats.enrolled }} lessons done.</p>
+    </div>
+
+    <div class="card">
+      <h3>Recent badges</h3>
+      {% if badges %}
+      <div class="grid" style="gap:.6rem;">
+        {% for card in badges %}
+        <div class="badge-toast">
+          <span class="bi">{{ card.achievement.icon }}</span>
+          <span>
+            <span class="strong small">{{ card.achievement.title }}</span><br>
+            <span class="tiny muted">{{ card.achievement.description }}</span>
+          </span>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="muted small mb-0">No badges yet. Complete a lesson to unlock your first one! 🏅</p>
+      {% endif %}
+      <a class="btn soft sm block mt-2" href="{{ url_for('achievements.page') }}">View all achievements</a>
+    </div>
+
+    <div class="card">
+      <h3>Jump back in</h3>
+      <p class="small muted">Keep your {{ current_user.streak }}-day streak alive.</p>
+      <a class="btn block" href="{{ url_for('courses.catalog') }}">Browse courses</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+window.addEventListener("DOMContentLoaded", function () {
+  var series = {{ series|tojson }};
+  var canvas = document.getElementById("xpChart");
+  if (!canvas || !window.Chart) return;
+  new Chart(canvas, {
+    type: "bar",
+    data: {
+      labels: series.labels,
+      datasets: [{
+        label: "XP",
+        data: series.xp,
+        backgroundColor: "#5b5bd6",
+        hoverBackgroundColor: "#ec4899",
+        borderRadius: 7,
+        maxBarThickness: 28
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, grid: { color: "#eef0f7" }, ticks: { color: "#8b90a6" } },
+        x: { grid: { display: false }, ticks: { color: "#8b90a6" } }
+      }
+    }
+  });
+});
+</script>
+{% endblock %}

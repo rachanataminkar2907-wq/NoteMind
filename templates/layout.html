@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block body_class %}app-body{% endblock %}
+
+{% block body %}
+{% set nav = [
+  ('main.dashboard', 'Dashboard', '🏠'),
+  ('courses.catalog', 'Courses', '📚'),
+  ('path.page', 'Learning Path', '🧭'),
+  ('progress.page', 'Progress', '📈'),
+  ('community.feed', 'Community', '💬'),
+  ('achievements.page', 'Achievements', '🏅'),
+  ('main.profile', 'Profile', '👤')
+] %}
+{% set tgt = language(current_user.target_language) %}
+<aside class="sidebar">
+  <a class="brand" href="{{ url_for('main.dashboard') }}">
+    <span class="brand-mark">🌐</span> LinguaFlow
+  </a>
+
+  <div class="nav-section">Learn</div>
+  {% for ep, label, icon in nav[:4] %}
+    {% set is_active = request.endpoint == ep or (ep == 'courses.catalog' and request.endpoint == 'courses.detail') %}
+    <a class="nav-item {{ 'active' if is_active }}" href="{{ url_for(ep) }}">
+      <span class="nav-ico">{{ icon }}</span><span>{{ label }}</span>
+    </a>
+  {% endfor %}
+
+  <div class="nav-section">Community</div>
+  {% for ep, label, icon in nav[4:] %}
+    {% set is_active = request.endpoint == ep or (ep == 'community.feed' and request.endpoint == 'community.detail') %}
+    <a class="nav-item {{ 'active' if is_active }}" href="{{ url_for(ep) }}">
+      <span class="nav-ico">{{ icon }}</span><span>{{ label }}</span>
+    </a>
+  {% endfor %}
+
+  <div class="sidebar-foot">
+    <a class="sidebar-user" href="{{ url_for('main.profile') }}">
+      <span class="av">{{ current_user.avatar }}</span>
+      <span>
+        <span class="nm">{{ current_user.username }}</span><br>
+        <span class="sub">{{ tgt.flag }} {{ tgt.name }} · {{ current_user.level }}</span>
+      </span>
+    </a>
+  </div>
+</aside>
+
+<div class="app-main">
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:.9rem;">
+      <button class="menu-toggle" data-menu-toggle aria-label="Toggle navigation">☰</button>
+      <div>
+        <h1>{% block page_title %}Dashboard{% endblock %}</h1>
+        <p class="sub">{% block page_sub %}{% endblock %}</p>
+      </div>
+    </div>
+    <div class="topbar-stats">
+      <span class="stat-chip"><span class="ic">⚡</span> {{ current_user.xp }} XP</span>
+      <span class="stat-chip hide-sm"><span class="ic">🔥</span> {{ current_user.streak }}d</span>
+      <span class="stat-chip hide-sm"><span class="ic">🏅</span> {{ current_user.rank_title }}</span>
+    </div>
+  </header>
+
+  <main class="content">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

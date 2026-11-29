@@ -1,0 +1,72 @@
+{% extends "layout.html" %}
+{% block title %}Achievements{% endblock %}
+{% block page_title %}Achievements 🏅{% endblock %}
+{% block page_sub %}Unlock badges as you learn, and see how you stack up.{% endblock %}
+
+{% block content %}
+<div class="grid cols-3 mb-3">
+  <div class="card stat-card"><span class="ic">🏅</span><span class="metric-label">Badges earned</span><span class="metric-value">{{ earned|length }}</span><span class="delta">of {{ total }} available</span></div>
+  <div class="card stat-card"><span class="ic">⚡</span><span class="metric-label">Total XP</span><span class="metric-value">{{ current_user.xp }}</span></div>
+  <div class="card stat-card"><span class="ic">🥇</span><span class="metric-label">Global rank</span><span class="metric-value">#{{ rank }}</span></div>
+</div>
+
+<div class="grid" style="grid-template-columns: 1fr 320px; align-items:start;">
+  <div class="grid">
+    <div class="card">
+      <h2>Earned</h2>
+      {% if earned %}
+      <div class="grid auto-300">
+        {% for card in earned %}
+        <div class="ach-card earned">
+          <span class="ach-ico">{{ card.achievement.icon }}</span>
+          <div>
+            <div class="strong">{{ card.achievement.title }}</div>
+            <div class="small muted">{{ card.achievement.description }}</div>
+            <span class="pill success mt-1">{{ card.achievement.category }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="muted small">No badges yet — complete a lesson to earn your first. 🏅</p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h2>In progress</h2>
+      {% if locked %}
+      <div class="grid auto-300">
+        {% for card in locked %}
+        <div class="ach-card locked">
+          <span class="ach-ico">{{ card.achievement.icon }}</span>
+          <div style="flex:1;">
+            <div class="strong">{{ card.achievement.title }}</div>
+            <div class="small muted">{{ card.achievement.description }}</div>
+            <div class="bar sm mt-1"><i style="width: {{ card.percent }}%"></i></div>
+            <div class="tiny muted mt-1">{{ card.current }} / {{ card.target }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="muted small">Every badge unlocked — legend status! 👑</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🏆 Leaderboard</h3>
+    {% for u in board %}
+    <div class="leader-row {{ 'strong' if u.id == current_user.id }}">
+      <span class="leader-rank {{ 'top1' if loop.index == 1 }}{{ 'top2' if loop.index == 2 }}{{ 'top3' if loop.index == 3 }}">{{ loop.index }}</span>
+      <span style="font-size:1.3rem;">{{ u.avatar }}</span>
+      <div style="flex:1;min-width:0;">
+        <div class="strong small">{{ u.username }}{% if u.id == current_user.id %} · you{% endif %}</div>
+        <div class="tiny muted">{{ u.rank_title }} · 🔥 {{ u.streak }}d</div>
+      </div>
+      <span class="pill primary">{{ u.xp }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

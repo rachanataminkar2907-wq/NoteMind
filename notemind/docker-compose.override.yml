@@ -1,0 +1,17 @@
+services:
+  backend:
+    command: npm run dev
+    environment:
+      NODE_ENV: development
+    volumes:
+      - ./backend/src:/app/src
+
+  frontend:
+    build:
+      context: ./frontend
+      target: build
+    command: npm run dev -- --host 0.0.0.0
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend/src:/app/src

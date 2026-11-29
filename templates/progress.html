@@ -1,0 +1,140 @@
+{% extends "layout.html" %}
+{% block title %}Progress{% endblock %}
+{% block page_title %}Your progress{% endblock %}
+{% block page_sub %}Track mastery across every module and course.{% endblock %}
+
+{% block content %}
+<div class="grid cols-4 mb-3">
+  <div class="card stat-card"><span class="ic">📘</span><span class="metric-label">Enrolled</span><span class="metric-value">{{ stats.enrolled }}</span></div>
+  <div class="card stat-card"><span class="ic">✅</span><span class="metric-label">Completed</span><span class="metric-value">{{ stats.completed }}</span></div>
+  <div class="card stat-card"><span class="ic">📊</span><span class="metric-label">Completion</span><span class="metric-value">{{ stats.completion_rate }}%</span></div>
+  <div class="card stat-card"><span class="ic">⏱️</span><span class="metric-label">Study minutes</span><span class="metric-value">{{ total_study }}</span></div>
+</div>
+
+<div class="grid" style="grid-template-columns: 2fr 1fr; align-items:start;">
+  <div class="grid">
+    <div class="card">
+      <div class="section-head">
+        <h2 class="mb-0">XP earned · last 21 days</h2>
+        <span class="pill primary">{{ rank_title }}</span>
+      </div>
+      <div class="chart-wrap tall"><canvas id="xpLine"></canvas></div>
+    </div>
+
+    <div class="card">
+      <h2>Study minutes</h2>
+      <div class="chart-wrap"><canvas id="minuteBar"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Skill mastery</h2>
+      <p class="small muted">Average score of completed lessons per module.</p>
+      <div class="grid" style="gap:1rem;">
+        {% for m in MODULE_TYPES %}
+          {% set ms = stats.module_stats.get(m.code) %}
+          {% set score = ms.avg_score if ms else 0 %}
+          <div>
+            <div class="between">
+              <span class="strong small">{{ m.icon }} {{ m.name }}</span>
+              <span class="small muted">{{ score }}% · {{ ms.completed if ms else 0 }} done</span>
+            </div>
+            <div class="bar mt-1"><i style="width: {{ score }}%; background: linear-gradient(90deg, {{ m.color }}, {{ m.color }}aa);"></i></div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card center">
+      <span class="metric-label">Overall completion</span>
+      <div class="ring mt-2" style="--val: {{ stats.completion_rate }};">
+        <div class="ring-inner"><b>{{ stats.completion_rate }}%</b><span>of enrolled</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card mt-3">
+  <h2>Course breakdown</h2>
+  {% if courses %}
+  <div class="grid" style="gap:1.5rem;">
+    {% for course, rows in courses.items() %}
+    {% set done = rows | selectattr('status', 'equalto', 'completed') | list | length %}
+    {% set pct = (done / rows|length * 100) | round if rows else 0 %}
+    <div>
+      <div class="between mb-1">
+        <span class="strong">{{ course.emoji }} {{ course.title }}</span>
+        <span class="small muted">{{ done }}/{{ rows|length }} lessons · {{ pct|int }}%</span>
+      </div>
+      <div class="bar green"><i style="width: {{ pct|int }}%"></i></div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state"><span class="ei">📈</span>No activity yet — start a course to build your progress.</div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+window.addEventListener("DOMContentLoaded", function () {
+  var series = {{ series|tojson }};
+  if (!window.Chart) return;
+
+  var xp = document.getElementById("xpLine");
+  if (xp) {
+    new Chart(xp, {
+      type: "line",
+      data: {
+        labels: series.labels,
+        datasets: [{
+          label: "XP",
+          data: series.xp,
+          borderColor: "#5b5bd6",
+          backgroundColor: "rgba(91,91,214,.14)",
+          fill: true,
+          tension: 0.38,
+          pointRadius: 3,
+          pointBackgroundColor: "#5b5bd6"
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, grid: { color: "#eef0f7" }, ticks: { color: "#8b90a6" } },
+          x: { grid: { display: false }, ticks: { color: "#8b90a6" } }
+        }
+      }
+    });
+  }
+
+  var mins = document.getElementById("minuteBar");
+  if (mins) {
+    new Chart(mins, {
+      type: "bar",
+      data: {
+        labels: series.labels,
+        datasets: [{
+          label: "Minutes",
+          data: series.minutes,
+          backgroundColor: "#ec4899",
+          borderRadius: 6,
+          maxBarThickness: 24
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, grid: { color: "#eef0f7" }, ticks: { color: "#8b90a6" } },
+          x: { grid: { display: false }, ticks: { color: "#8b90a6" } }
+        }
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

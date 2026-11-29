@@ -1,0 +1,64 @@
+{% extends "layout.html" %}
+{% block title %}{{ course.title }}{% endblock %}
+{% block page_title %}{{ course.emoji }} {{ course.title }}{% endblock %}
+{% block page_sub %}{{ course.subtitle }}{% endblock %}
+
+{% block content %}
+<div class="card mb-3">
+  <div class="grid" style="grid-template-columns: 1fr auto; align-items:center; gap:1.5rem;">
+    <div>
+      <p class="soft mb-2">{{ course.description }}</p>
+      <div class="module-chips">
+        {% for code, count in course.module_breakdown().items() %}
+          {% set m = module_type(code) %}
+          <span class="module-chip"><span class="tag-dot" style="background:{{ m.color }}"></span> {{ m.icon }} {{ m.name }} · {{ count }}</span>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="center">
+      <div class="ring" style="--val: {{ percent }}; --size: 150px;">
+        <div class="ring-inner"><b>{{ percent }}%</b><span>{{ completed }}/{{ course.lesson_count }} done</span></div>
+      </div>
+      {% if next_lesson %}
+      <a class="btn mt-2" href="{{ url_for('learn.lesson', lesson_id=next_lesson.id) }}">
+        {{ 'Review' if percent == 100 else 'Continue learning' }}
+      </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="section-head">
+    <h2 class="mb-0">Lessons</h2>
+    <span class="muted small">{{ course.lesson_count }} lessons · {{ course.total_xp }} XP total</span>
+  </div>
+
+  <div class="grid" style="gap:.75rem;">
+    {% for lesson in course.lessons %}
+    {% set row = pmap.get(lesson.id) %}
+    {% set status = row.status if row else 'not_started' %}
+    {% set m = module_type(lesson.module_type) %}
+    <div class="lesson-row {{ 'done' if status == 'completed' }}">
+      <span class="order-num">{{ loop.index }}</span>
+      <span class="lesson-ico">{{ m.icon }}</span>
+      <div class="lesson-meta">
+        <div class="t">{{ lesson.title }}</div>
+        <div class="s">
+          {{ m.name }} · {{ lesson.item_count() }} activities · {{ lesson.est_minutes }} min · +{{ lesson.xp_reward }} XP
+          {% if status == 'completed' %} · <span style="color:var(--success);font-weight:700;">Best {{ row.score }}%</span>{% endif %}
+          {% if status == 'in_progress' %} · <span style="color:var(--warning);font-weight:700;">In progress</span>{% endif %}
+        </div>
+      </div>
+      {% if status == 'completed' %}
+        <span class="pill success">✅ Done</span>
+        <a class="btn ghost sm" href="{{ url_for('learn.lesson', lesson_id=lesson.id) }}">Review</a>
+      {% else %}
+        <span class="pill">{{ m.icon }} {{ lesson.est_minutes }} min</span>
+        <a class="btn sm" href="{{ url_for('learn.lesson', lesson_id=lesson.id) }}">Start</a>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

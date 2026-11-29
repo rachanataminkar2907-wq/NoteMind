@@ -1,0 +1,63 @@
+{% extends "layout.html" %}
+{% block title %}Learning Path{% endblock %}
+{% block page_title %}Your personalised path 🧭{% endblock %}
+{% block page_sub %}A study plan that adapts to your level, momentum and weak spots.{% endblock %}
+
+{% block content %}
+<div class="card mb-3">
+  <div class="grid cols-4" style="gap:1rem;">
+    <div>
+      <div class="feature-ico" style="width:44px;height:44px;font-size:1.2rem;">🎯</div>
+      <b class="small">Continuity</b>
+      <p class="tiny muted mb-0">Finish what you started — courses in progress come first.</p>
+    </div>
+    <div>
+      <div class="feature-ico" style="width:44px;height:44px;font-size:1.2rem;">📉</div>
+      <b class="small">Weakness detection</b>
+      <p class="tiny muted mb-0">Your lowest-scoring module type is boosted to the front.</p>
+    </div>
+    <div>
+      <div class="feature-ico" style="width:44px;height:44px;font-size:1.2rem;">🪜</div>
+      <b class="small">Level fit</b>
+      <p class="tiny muted mb-0">Courses matched to {{ current_user.level }} · {{ language(current_user.target_language).name }}.</p>
+    </div>
+    <div>
+      <div class="feature-ico" style="width:44px;height:44px;font-size:1.2rem;">🎲</div>
+      <b class="small">Balanced variety</b>
+      <p class="tiny muted mb-0">Rounding out your plan with different activity types.</p>
+    </div>
+  </div>
+</div>
+
+{% if recs %}
+<div class="grid">
+  {% for rec in recs %}
+  {% set lesson = rec.lesson %}
+  {% set m = module_type(lesson.module_type) %}
+  <div class="card card-hover">
+    <div class="between">
+      <div class="row" style="align-items:center;gap:1rem;">
+        <span class="lesson-ico" style="background:{{ m.color }}22;">{{ m.icon }}</span>
+        <div>
+          <h3 class="mb-0">{{ lesson.title }}</h3>
+          <span class="small muted">{{ language(lesson.course.language_code).flag }} {{ lesson.course.title }} · {{ lesson.est_minutes }} min · +{{ lesson.xp_reward }} XP</span>
+        </div>
+      </div>
+      <a class="btn" href="{{ url_for('learn.lesson', lesson_id=lesson.id) }}">Start</a>
+    </div>
+    <div class="row wrap mt-2" style="gap:.5rem;">
+      <span class="pill primary">#{{ loop.index }} in your path</span>
+      <span class="pill" style="background:{{ m.color }}1a; border-color:transparent; color:{{ m.color }};">{{ m.icon }} {{ m.name }}</span>
+      <span class="pill success">Why: {{ rec.reason }}</span>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card empty-state">
+  <span class="ei">🧭</span>
+  Pick a course and complete a lesson — we'll build your personalised path from there.
+  <div class="mt-2"><a class="btn" href="{{ url_for('courses.catalog') }}">Browse courses</a></div>
+</div>
+{% endif %}
+{% endblock %}

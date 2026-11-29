@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Learn languages the immersive way{% endblock %}
+
+{% block content %}
+<div class="container">
+  <nav class="public-nav">
+    <span class="brand"><span class="brand-mark">🌐</span> LinguaFlow</span>
+    <div class="links">
+      <a href="#features">Features</a>
+      <a href="#languages">Languages</a>
+      <a href="{{ url_for('auth.login') }}">Sign in</a>
+      <a class="btn sm" href="{{ url_for('auth.register') }}">Get started</a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div>
+      <div class="hero-badges">
+        <span class="pill primary">🎯 Leveled courses</span>
+        <span class="pill accent">🎙️ Live shadowing</span>
+        <span class="pill success">🏅 Achievements</span>
+      </div>
+      <h1>Speak a new language, <span class="accent-text">not just study it.</span></h1>
+      <p class="lead">
+        LinguaFlow blends vocabulary drills, grammar patterns, oral shadowing and listening
+        training into one immersive, level-rated path — with a personal coach that adapts
+        every step to how you learn.
+      </p>
+      <div class="btn-row">
+        <a class="btn lg" href="{{ url_for('auth.register') }}">Start learning free</a>
+        <a class="btn lg ghost" href="{{ url_for('auth.login') }}">I already have an account</a>
+      </div>
+      <p class="small muted mt-2">Try the demo account: <b>demo</b> / <b>demo1234</b></p>
+    </div>
+
+    <div class="hero-visual">
+      <div class="mock-window">
+        <div class="mock-head">
+          <span class="mock-dot r"></span><span class="mock-dot y"></span><span class="mock-dot g"></span>
+        </div>
+        <div class="mock-card">
+          <div class="flash-reading">Vocabulary · A1</div>
+          <div class="mock-word">こんにちは</div>
+          <div class="small muted">konnichiwa — hello</div>
+          <div class="mock-bar"><i style="width:72%"></i></div>
+        </div>
+        <div class="mock-card">
+          <div class="between">
+            <span class="strong small">Daily streak</span>
+            <span class="pill warning">🔥 12 days</span>
+          </div>
+          <div class="mock-bar"><i style="width:58%"></i></div>
+        </div>
+        <div class="mock-card" style="margin-bottom:0;">
+          <div class="between">
+            <span class="strong small">Listening accuracy</span>
+            <span class="pill success">92%</span>
+          </div>
+          <div class="mock-bar"><i style="width:92%"></i></div>
+        </div>
+      </div>
+      <span class="float-pill p1">⚡ +40 XP</span>
+      <span class="float-pill p2">🏅 New badge!</span>
+    </div>
+  </section>
+</div>
+
+<div class="container" id="features">
+  <div class="section-head"><h2>Everything you need to reach fluency</h2></div>
+  <div class="grid auto-300">
+    <div class="card feature-card">
+      <div class="feature-ico">🪜</div>
+      <h3>Leveled course system</h3>
+      <p class="soft mb-0">A full CEFR ladder from A1 to C2. Each level bundles themed units so you always know exactly what to learn next.</p>
+    </div>
+    <div class="card feature-card">
+      <div class="feature-ico">📚</div>
+      <h3>Vocabulary memorisation</h3>
+      <p class="soft mb-0">Flashcards with readings, meanings and example sentences that flip, reinforce and track what you know.</p>
+    </div>
+    <div class="card feature-card">
+      <div class="feature-ico">✏️</div>
+      <h3>Grammar exercises</h3>
+      <p class="soft mb-0">Pattern drills with instant explanations so mistakes become understanding, not memorisation.</p>
+    </div>
+    <div class="card feature-card">
+      <div class="feature-ico">🎙️</div>
+      <h3>Oral shadowing</h3>
+      <p class="soft mb-0">Listen, repeat out loud and get instant feedback on what the microphone heard — pronunciation that sticks.</p>
+    </div>
+    <div class="card feature-card">
+      <div class="feature-ico">🎧</div>
+      <h3>Listening training</h3>
+      <p class="soft mb-0">Native-speed audio comprehension tasks that train your ear for real conversation.</p>
+    </div>
+    <div class="card feature-card">
+      <div class="feature-ico">🧭</div>
+      <h3>Personalised paths</h3>
+      <p class="soft mb-0">Your coach blends continuity, weak spots and level fit into a plan built just for you.</p>
+    </div>
+    <div class="card feature-card">
+      <div class="feature-ico">📈</div>
+      <h3>Progress tracking</h3>
+      <p class="soft mb-0">Skill-by-skill mastery, XP trends and streaks visualised so you can see the momentum build.</p>
+    </div>
+    <div class="card feature-card">
+      <div class="feature-ico">💬</div>
+      <h3>Community &amp; badges</h3>
+      <p class="soft mb-0">Share wins, swap tips and earn achievements alongside learners chasing the same goal.</p>
+    </div>
+  </div>
+</div>
+
+<div class="container mt-3" id="languages">
+  <div class="section-head">
+    <h2>Eight languages, one platform</h2>
+    <span class="muted small">Courses available in EN · 日本語 · 한국어 · 中文 · ES · FR</span>
+  </div>
+  <div class="row wrap" style="gap:.6rem;">
+    {% for lang in LANGUAGES %}
+    <span class="lang-chip"><span class="flag">{{ lang.flag }}</span> {{ lang.native }}<span class="muted tiny">{{ lang.name }}</span></span>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="container">
+  <div class="cta-band">
+    <h2>Your first lesson is 5 minutes away</h2>
+    <p>Join thousands of learners turning daily practice into real fluency.</p>
+    <a class="btn lg accent" href="{{ url_for('auth.register') }}">Create your free account</a>
+  </div>
+  <div class="public-footer">
+    <span>🌐 LinguaFlow — immersive multilingual learning</span>
+    <span>Built with Flask · Chart.js · Web Speech API</span>
+  </div>
+</div>
+{% endblock %}

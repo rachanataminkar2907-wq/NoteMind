@@ -1,0 +1,88 @@
+{% extends "layout.html" %}
+{% block title %}Profile{% endblock %}
+{% block page_title %}Profile &amp; settings{% endblock %}
+{% block page_sub %}Tune your learning preferences and personal details.{% endblock %}
+
+{% set avatars = ['🦊', '🐼', '🐯', '🦉', '🐲', '🐨', '🦁', '🐸', '🐙', '🦄', '🐺', '🐧'] %}
+
+{% block content %}
+<div class="grid" style="grid-template-columns: 2fr 1fr; align-items:start;">
+  <div class="card">
+    <h2>Learning preferences</h2>
+    <form method="post" action="{{ url_for('main.profile') }}">
+      <div class="form-grid">
+        <div class="field">
+          <label class="label" for="native_language">I speak</label>
+          <select class="select" id="native_language" name="native_language">
+            {% for l in LANGUAGES %}<option value="{{ l.code }}" {{ 'selected' if l.code == current_user.native_language }}>{{ l.flag }} {{ l.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label class="label" for="target_language">Learning</label>
+          <select class="select" id="target_language" name="target_language">
+            {% for l in LANGUAGES %}<option value="{{ l.code }}" {{ 'selected' if l.code == current_user.target_language }}>{{ l.flag }} {{ l.name }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="label" for="level">Current level</label>
+        <select class="select" id="level" name="level">
+          {% for lv in LEVELS %}<option value="{{ lv.code }}" {{ 'selected' if lv.code == current_user.level }}>{{ lv.code }} · {{ lv.name }} — {{ lv.desc }}</option>{% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="label" for="bio">Bio</label>
+        <textarea class="textarea" id="bio" name="bio" maxlength="255" placeholder="Tell the community about your language goals…">{{ current_user.bio }}</textarea>
+      </div>
+
+      <div class="field">
+        <label class="label">Avatar</label>
+        <div class="avatar-choices">
+          {% for av in avatars %}
+          <label class="avatar-choice">
+            <input type="radio" name="avatar" value="{{ av }}" {{ 'checked' if av == current_user.avatar }}>
+            <span>{{ av }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn" type="submit">Save changes</button>
+        <a class="btn ghost" href="{{ url_for('auth.logout') }}">Sign out</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="grid">
+    <div class="card center">
+      <div style="font-size:3.4rem;line-height:1;">{{ current_user.avatar }}</div>
+      <h2 class="mt-1 mb-0">{{ current_user.username }}</h2>
+      <p class="small muted">{{ current_user.email }}</p>
+      <span class="pill primary">{{ current_user.rank_title }}</span>
+      <div class="grid cols-3 mt-2" style="gap:.5rem;">
+        <div><div class="strong">{{ current_user.xp }}</div><div class="tiny muted">XP</div></div>
+        <div><div class="strong">{{ current_user.streak }}</div><div class="tiny muted">Streak</div></div>
+        <div><div class="strong">#{{ rank }}</div><div class="tiny muted">Rank</div></div>
+      </div>
+      <p class="small soft mt-2 mb-0">{{ current_user.bio or 'No bio yet.' }}</p>
+    </div>
+
+    <div class="card">
+      <h3>Your badges</h3>
+      {% if earned %}
+      <div class="row wrap" style="gap:.5rem;">
+        {% for card in earned %}
+        <span title="{{ card.achievement.title }} · {{ card.achievement.description }}" style="font-size:1.8rem;">{{ card.achievement.icon }}</span>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="muted small mb-0">No badges yet.</p>
+      {% endif %}
+      <a class="btn soft sm block mt-2" href="{{ url_for('achievements.page') }}">See achievements</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "layout.html" %}
+{% block title %}{{ post.title }}{% endblock %}
+{% block page_title %}Discussion{% endblock %}
+{% block page_sub %}{{ language(post.language_code).flag if post.language_code }} {{ language(post.language_code).name if post.language_code }} community{% endblock %}
+
+{% block content %}
+<div class="container-narrow" style="width:min(820px,100%);">
+  <a class="btn ghost sm mb-2" href="{{ url_for('community.feed') }}">← Back to feed</a>
+
+  <div class="card">
+    <div class="post-head">
+      <span class="post-av" style="font-size:2rem;">{{ post.author.avatar }}</span>
+      <div>
+        <div class="strong">{{ post.author.username }}</div>
+        <div class="tiny muted">{{ post.author.rank_title }} · {{ post.created_at.strftime('%b %d, %Y · %H:%M') }}</div>
+      </div>
+    </div>
+    <h1 class="mt-2" style="font-size:1.6rem;">{{ post.title }}</h1>
+    <p class="soft">{{ post.body }}</p>
+    <div class="post-actions">
+      <form method="post" action="{{ url_for('community.like', post_id=post.id) }}" style="margin:0;">
+        <button class="like-btn {{ 'liked' if post.liked_by(current_user) }}" type="submit">❤️ {{ post.like_count }} likes</button>
+      </form>
+      <span class="like-btn">💬 {{ post.comment_count }} replies</span>
+    </div>
+  </div>
+
+  <div class="card mt-3">
+    <h3>{{ post.comment_count }} replies</h3>
+    {% for c in post.comments %}
+    <div class="comment-item">
+      <span class="comment-av">{{ c.author.avatar }}</span>
+      <div>
+        <div class="strong small">{{ c.author.username }} <span class="tiny muted">{{ c.created_at.strftime('%b %d, %H:%M') }}</span></div>
+        <div class="small">{{ c.body }}</div>
+      </div>
+    </div>
+    {% else %}
+    <p class="muted small">No replies yet — be the first to help out.</p>
+    {% endfor %}
+
+    <form method="post" action="{{ url_for('community.comment', post_id=post.id) }}" class="mt-2">
+      <div class="row" style="align-items:flex-start;">
+        <span class="comment-av">{{ current_user.avatar }}</span>
+        <div style="flex:1;">
+          <textarea class="textarea" name="body" placeholder="Write a reply…" required></textarea>
+          <button class="btn mt-1" type="submit">Reply</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

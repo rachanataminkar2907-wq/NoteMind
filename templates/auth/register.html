@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Create your account{% endblock %}
+
+{% set avatars = ['🦊', '🐼', '🐯', '🦉', '🐲', '🐨', '🦁', '🐸', '🐙', '🦄', '🐺', '🐧'] %}
+
+{% block content %}
+<div class="auth-wrap">
+  <aside class="auth-aside">
+    <a class="brand" href="{{ url_for('main.index') }}" style="color:#fff;"><span class="brand-mark">🌐</span> LinguaFlow</a>
+    <div>
+      <h2>Start speaking from day one.</h2>
+      <p style="color:rgba(255,255,255,.8);">Tell us what you want to learn and we'll build your leveled path instantly.</p>
+      <div class="quotes">
+        <div class="quote">🪜 Courses from A1 to C2 across 6 languages</div>
+        <div class="quote">🎙️ Shadowing, listening, grammar &amp; vocabulary in every level</div>
+        <div class="quote">🏅 12 achievements to unlock as you progress</div>
+      </div>
+    </div>
+    <span class="tiny" style="color:rgba(255,255,255,.55);">© LinguaFlow</span>
+  </aside>
+
+  <main class="auth-main">
+    <div class="auth-card">
+      <h1>Create your account</h1>
+      <p class="soft">It takes less than a minute.</p>
+
+      <form method="post" action="{{ url_for('auth.register') }}">
+        <div class="form-grid">
+          <div class="field">
+            <label class="label" for="username">Username</label>
+            <input class="input" id="username" name="username" minlength="3" required autofocus>
+          </div>
+          <div class="field">
+            <label class="label" for="email">Email</label>
+            <input class="input" id="email" name="email" type="email" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="password">Password</label>
+          <input class="input" id="password" name="password" type="password" minlength="6" required>
+          <div class="help">At least 6 characters.</div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label class="label" for="native_language">I speak</label>
+            <select class="select" id="native_language" name="native_language">
+              {% for lang in LANGUAGES %}
+              <option value="{{ lang.code }}" {{ 'selected' if lang.code == 'en' }}>{{ lang.flag }} {{ lang.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label class="label" for="target_language">I want to learn</label>
+            <select class="select" id="target_language" name="target_language">
+              {% for lang in LANGUAGES %}
+              <option value="{{ lang.code }}" {{ 'selected' if lang.code == 'ja' }}>{{ lang.flag }} {{ lang.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="level">Starting level</label>
+          <select class="select" id="level" name="level">
+            {% for lv in LEVELS %}
+            <option value="{{ lv.code }}">{{ lv.code }} · {{ lv.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="label">Choose an avatar</label>
+          <div class="avatar-choices">
+            {% for av in avatars %}
+            <label class="avatar-choice">
+              <input type="radio" name="avatar" value="{{ av }}" {{ 'checked' if loop.first }}>
+              <span>{{ av }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <button class="btn block lg" type="submit">Create account &amp; start learning</button>
+      </form>
+
+      <p class="auth-alt">Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+    </div>
+  </main>
+</div>
+{% endblock %}
